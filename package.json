@@ -10,5 +10,24 @@
   "scripts": {
     "start": "cds-serve"
   },
+  "cds":{
+    "requires":{
+      "db": {
+        "kind": "sqlite",
+        "credentials":{
+          "url": "db.sqlite"
+        }
+      },
+      "auth": {
+        "kind": "dummy",
+        "users": {
+          "admin01":{
+            "password": "1234",
+            "roles": ["admin"]
+          }
+        }
+      }
+    }
+  },
   "private": true
 }
