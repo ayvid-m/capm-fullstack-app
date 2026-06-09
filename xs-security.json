@@ -1,14 +1,14 @@
 {
   "xsappname": "trialappv1",
-  "tenant-mode":"dedicated",
+  "tenant-mode": "dedicated",
   "description": "A CAPM Project with the bookshop handling services.",
   "scopes": [
     {
-      "name" : "$XSAPPNAME.Viewer",
+      "name": "$XSAPPNAME.Viewer",
       "description": "View authors"
     },
     {
-      "name" : "$XSAPPNAME.Admin",
+      "name": "$XSAPPNAME.Admin",
       "description": "Manage authors"
     }
   ],

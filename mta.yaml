@@ -2,15 +2,18 @@ _schema-version: 3.3.0
 ID: trialappv1
 version: 1.0.0
 description: "A CAPM Project with the bookshop handling services."
+
 parameters:
   enable-parallel-deployments: true
   deploy_mode: html5-repo
+
 build-parameters:
   before-all:
     - builder: custom
       commands:
         - npm ci
         - npx cds build --production
+# Modules definition
 modules:
   - name: trialapp-srv
     type: nodejs
@@ -35,6 +38,37 @@ modules:
       buildpack: nodejs_buildpack
     requires:
       - name: trialapp-db
+  
+  # Deploy UI content to HTML5 Apps repo
+  - name: trialapp-app-content
+    type: com.sap.application.content
+    path: .
+    requires:
+      - name: trialapp-html5-repo-host
+        parameters:
+          content-target: true
+      - name: trialapp-html5-repo-runtime
+      - name: trialapp-destination
+    build-parameters:
+      build-result: resources
+      requires:
+        - name: trialapp-capm
+          artifacts:
+          - trialapp.zip
+          target-path: resources/
+
+  #UI Build Modules
+  - name: trialapp-capm
+    type: html5
+    path: app/authors
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm ci
+        - npm run build
+      supported-platforms:
+        - html5
 
 resources:
   - name: trialapp-db
@@ -61,3 +95,34 @@ resources:
             role-template-references:
               - $XSAPPNAME.Viewer
         tenant-mode: dedicated
+  #HTML5 resource
+  # Destination enabled
+  - name: trialapp-destination
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: destination
+      service-plan: lite
+      config:
+        HTML5Runtime_enabled: true
+        init_data:
+          instance:
+            existing_destinations_policy: update
+            destinations: 
+              - Name: ui5
+                Type: HTTP
+                ProxyType: Internet
+                Authentication: NoAuthentication
+                URL: https://ui5.sap.com
+  # HTML5 app repo host
+  - name: trialapp-html5-repo-host
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-host
+  
+  #HTML5 app runtime
+  - name: trialapp-html5-repo-runtime
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-runtime

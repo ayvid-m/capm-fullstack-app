@@ -8,10 +8,12 @@
   },
   "devDependencies": {
     "@cap-js/sqlite": "^2.4",
-    "@sap/cds-dk": "^9"
+    "@sap/cds-dk": "^9",
+    "cds-plugin-ui5": "^0.13.0"
   },
   "scripts": {
-    "start": "cds-serve"
+    "start": "cds-serve",
+    "watch-authors": "cds watch --open authors/index.html?sap-ui-xx-viewCache=false --livereload false"
   },
   "cds": {
     "requires": {
@@ -29,17 +31,27 @@
         "db": {
           "kind": "sqlite"
         },
-        "auth":{
+        "auth": {
           "kind": "dummy",
-          "users":{
-            "admin01":{
+          "users": {
+            "admin01": {
               "password": "12345",
-              "roles": ["Admin"]
+              "roles": [
+                "Admin"
+              ]
             }
           }
         }
-      }
+      },
+      "html5-repo": true
     }
   },
-  "private": true
+  "private": true,
+  "workspaces": [
+    "app/*"
+  ],
+  "sapux": [
+    "app/authors",
+    "app/authors"
+  ]
 }
